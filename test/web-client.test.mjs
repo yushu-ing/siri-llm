@@ -839,10 +839,10 @@ test("维护：「恢复为模块参数」先确认，点取消什么都不做�
 	assert.equal(panel.toast().textContent, "已清除");
 });
 
-test("维护：另一份配置的叫法跟着工具走——Surge / Shadowrocket 模块参数、Loon 插件参数、Stash 覆写参数，Quantumult X 没有就叫默认值", async () => {
+test("维护：另一份配置的叫法跟着工具走——Surge 模块参数、Loon 插件参数、Stash 覆写参数，Quantumult X 和 Shadowrocket 没有就叫默认值", async () => {
 	for (const [app, name, reset] of [
 		["Surge", "模块参数", "改用 Surge 模块参数里填的值"],
-		["Shadowrocket", "模块参数", "改用 Shadowrocket 模块参数里填的值"],
+		["Shadowrocket", "默认值", "恢复成默认值"],
 		["Loon", "插件参数", "改用 Loon 插件参数里填的值"],
 		["Stash", "覆写参数", "改用 Stash 覆写参数里填的值"],
 		["Quantumult X", "默认值", "恢复成默认值"],

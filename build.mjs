@@ -21,9 +21,11 @@ const pad = n => String(n).padStart(2, "0");
 const now = new Date();
 const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
 const options = { version, date, scriptBase };
+const shadowrocket = renderShadowrocket(options);
 const files = {
 	"Siri.LLM.sgmodule": renderModule(options),
-	"Siri.LLM.module": renderShadowrocket(options),
+	"Siri.LLM.module": shadowrocket,
+	"Siri.LLM.shadowrocket.sgmodule": shadowrocket,
 	"Siri.LLM.lpx": renderLoon(options),
 	"Siri.LLM.quanx.conf": renderQuanX(options),
 	"Siri.LLM.stoverride": renderStash(options),

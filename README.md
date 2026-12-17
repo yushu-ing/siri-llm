@@ -22,7 +22,7 @@ Surge、Shadowrocket、Loon、Quantumult X、Stash 通用：把 Siri 的通用�
 ## 打开方法
 
 装好并开启 MITM 后，打开 iOS 设置 → 千问 → 反馈与申诉，浏览器会直接打开设置面板。
-模型、密钥、提示词和每一项开关都在里面改，Surge、Shadowrocket、Loon、Stash 也可以在模块 / 插件 / 覆写参数里填。
+模型、密钥、提示词和每一项开关都在里面改，Surge、Loon、Stash 也可以在模块 / 插件 / 覆写参数里填；Shadowrocket 统一在设置面板里配置。
 
 ## 安装
 
@@ -36,7 +36,9 @@ https://raw.githubusercontent.com/yushu-ing/siri-llm/main/Siri.LLM.sgmodule
 
 https://raw.githubusercontent.com/yushu-ing/siri-llm/main/Siri.LLM.module
 
-在 Shadowrocket 里依次点「配置 → 模块 → +」粘贴链接导入并启用；也可以在模块里点「编辑参数」填配置，或通过设置面板修改。
+（或同名兼容链接：`https://raw.githubusercontent.com/yushu-ing/siri-llm/main/Siri.LLM.shadowrocket.sgmodule`）
+
+需要 Shadowrocket 2.2.78 及以上（脚本使用 `engine=webview`）。开启 HTTPS 解密并信任证书后，在 Shadowrocket 里依次点「配置 → 模块 → +」粘贴链接导入并启用；随后在「iOS 设置 → 千问 → 反馈与申诉」打开网页设置面板填写密钥与模型。
 
 ### Loon 插件
 
@@ -56,8 +58,8 @@ Surge 和 Stash 的脚本默认一天更新一次，想马上用新版，在工�
 
 参数、画图、自定义服务商等见[使用说明](docs/USAGE.md)，自己构建见[开发说明](docs/DEVELOPMENT.md)。
 
-> 真机验证过：Surge 和 Loon 的文字回答，Loon 的设置面板；续聊和 Gemini 画图的写法由 [@Rabbit-Spec](https://github.com/Rabbit-Spec) 在 iOS 和 Mac 上测试过。
-> 其余画图、写作工具、视觉智能、账号名，以及 Shadowrocket、Quantumult X、Stash 没在真机上用过，依据抓包、官方文档和自动测试编写。
+> 真机验证过：Surge 和 Loon 的文字回答，Loon 与 Shadowrocket（iOS 27.3，需开启 HTTPS 解密与 `engine=webview`）的设置面板；续聊和 Gemini 画图的写法由 [@Rabbit-Spec](https://github.com/Rabbit-Spec) 在 iOS 和 Mac 上测试过。
+> 其余画图、写作工具、视觉智能、账号名，以及 Quantumult X、Stash 没在真机上用过，依据抓包、官方文档和自动测试编写。
 
 ## 免责声明
 

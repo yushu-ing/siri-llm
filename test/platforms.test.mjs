@@ -52,19 +52,20 @@ test("五个文件：没有 emoji、制表符、回车、行尾空格，结尾�
 	}
 });
 
-test("Shadowrocket：元信息带 openUrl / homepage / icon / arguments，只有 [Script] 和 [MITM]，不带 [Panel] 和 engine=webview", () => {
+test("Shadowrocket：元信息紧凑写法（#!key=value）带 openUrl / homepage / system / icon，四条脚本均带 engine=webview，不带 [Panel] / #!arguments / argument=", () => {
 	const header = lines(files.Shadowrocket).filter(line => line.startsWith("#!"));
 	assert.deepEqual(
-		header.map(line => /^#!([A-Za-z-]+) = \S/.exec(line)?.[1]),
-		["name", "desc", "openUrl", "author", "homepage", "category", "date", "icon", "version", "arguments", "arguments-desc"],
+		header.map(line => /^#!([A-Za-z-]+)=\S/.exec(line)?.[1]),
+		["name", "desc", "openUrl", "author", "homepage", "system", "category", "version", "date", "icon"],
 	);
-	assert.ok(header.includes(`#!icon = ${ICON}`));
-	assert.ok(header.includes("#!name = Siri 大模型"));
-	assert.ok(header.includes("#!author = baby"));
-	assert.ok(header.includes("#!category = AI"));
-	assert.ok(header.includes("#!version = 1.2.3"));
-	assert.ok(header.includes("#!date = 2026-11-05 03:12:00"));
-	const openUrl = header.find(line => line.startsWith("#!openUrl = ")).slice("#!openUrl = ".length);
+	assert.ok(header.includes(`#!icon=${ICON}`));
+	assert.ok(header.includes("#!name=Siri 大模型"));
+	assert.ok(header.includes("#!author=baby"));
+	assert.ok(header.includes("#!system=ios"));
+	assert.ok(header.includes("#!category=AI"));
+	assert.ok(header.includes("#!version=1.2.3"));
+	assert.ok(header.includes("#!date=2026-11-05 03:12:00"));
+	const openUrl = header.find(line => line.startsWith("#!openUrl=")).slice("#!openUrl=".length);
 	assert.equal(openUrl, `https://${OAUTH_HOST}${ENTRY_PATH}`);
 	assert.ok(new RegExp(PATTERNS.web).test(openUrl), "openUrl 会被设置面板脚本接住，直接跳到面板");
 	assert.deepEqual(
@@ -73,32 +74,20 @@ test("Shadowrocket：元信息带 openUrl / homepage / icon / arguments，只有
 	);
 	assert.ok(!files.Shadowrocket.includes("[Panel]"), "Shadowrocket 不支持 Surge 的 [Panel]");
 	assert.ok(!files.Shadowrocket.includes("type=generic"), "Shadowrocket 不支持 type=generic 面板脚本");
-	assert.ok(!files.Shadowrocket.includes("engine=webview"), "engine=webview 是 Surge 专用");
-
-	const declared = [...header.find(line => line.startsWith("#!arguments = ")).matchAll(/([A-Za-z0-9_]+):"([^"]*)"/g)].map(m => [m[1], m[2]]);
-	assert.deepEqual(
-		declared,
-		ARGUMENTS.map(item => [item.name, item.value]),
-	);
+	assert.ok(!files.Shadowrocket.includes("#!arguments"), "Shadowrocket 配置在网页设置面板里改，不生成 #!arguments");
+	assert.ok(!files.Shadowrocket.includes("argument="), "Shadowrocket 脚本不带 argument=");
 
 	const scripts = section(files.Shadowrocket, "[Script]");
 	assert.equal(scripts.length, HOOKS.length);
-	const values = Object.fromEntries(names.map((name, i) => [name, `值${i} & = % + , '`]));
 	for (const [index, line] of scripts.entries()) {
 		const name = HOOKS[index];
 		const hook = surgeHook(name);
-		assert.ok(line.startsWith(`SiriLLM.${name} = type=http-request, pattern=${PATTERNS[name]}, `), line);
-		assert.equal(line.includes("requires-body=1"), hook.body, `${name} 读请求体`);
-		assert.equal(line.includes("max-size="), hook.body, `${name} 请求体上限`);
-		assert.equal(line.includes("binary-body-mode=1"), hook.binary, `${name} 二进制`);
-		assert.equal(Number(/timeout=(\d+)/.exec(line)[1]), hook.timeout, `${name} 超时`);
-		assert.ok(line.includes(`script-path=${BASE}/SiriLLM.${name}.js, argument=`), line);
-		const template = line.split(", argument=")[1];
-		if (name === "image") assert.equal(template, 'LogLevel="{{{LogLevel}}}"');
-		else {
-			const filled = template.replace(/\{\{\{([A-Za-z0-9_]+)\}\}\}/g, (_, key) => values[key]);
-			assert.deepEqual(parseArgument(filled), values, `${name} 的 argument 能原样解析`);
-		}
+		assert.ok(line.startsWith(`SiriLLM.${name} = type=http-request,pattern=${PATTERNS[name]},script-path=${BASE}/SiriLLM.${name}.js,`), line);
+		assert.equal(line.includes(",requires-body=true,"), hook.body, `${name} 读请求体`);
+		assert.equal(line.includes(",max-size="), hook.body, `${name} 请求体上限`);
+		assert.equal(line.includes(",binary-body-mode=1,"), hook.binary, `${name} 二进制`);
+		assert.equal(Number(/,timeout=(\d+),/.exec(line)[1]), hook.timeout, `${name} 超时`);
+		assert.ok(line.endsWith(",engine=webview"), `${name} 必须带 engine=webview（Shadowrocket 2.2.78+）`);
 	}
 	assert.deepEqual(section(files.Shadowrocket, "[MITM]"), [`hostname = %APPEND% ${HOSTS.join(", ")}`]);
 });
@@ -312,7 +301,7 @@ test("脚本路径：不给网址前缀就是文件名；前缀末尾有斜杠�
 });
 
 test("图标：给了脚本前缀才写本仓库图标地址，没给就不写；Quantumult X 没有图标字段", () => {
-	const expected = { Surge: `#!icon = ${ICON}`, Shadowrocket: `#!icon = ${ICON}`, Loon: `#!icon=${ICON}`, Stash: `icon: '${ICON}'` };
+	const expected = { Surge: `#!icon = ${ICON}`, Shadowrocket: `#!icon=${ICON}`, Loon: `#!icon=${ICON}`, Stash: `icon: '${ICON}'` };
 	const render = scriptBase => ({
 		Surge: renderModule({ version: "1", date: "d", scriptBase }),
 		Shadowrocket: renderShadowrocket({ version: "1", date: "d", scriptBase }),
@@ -337,9 +326,9 @@ test("docs/icon.png：PNG 格式、正方形、带透明通道", () => {
 	assert.equal(png[25], 6, "颜色类型 6 是 RGBA");
 });
 
-test("说明：Shadowrocket 提到模块参数和设置面板的入口，Loon 提到插件参数和设置面板的入口，Stash 提到覆写参数、设置面板的入口和磁贴；都不再说 Surge 的面板", () => {
+test("说明：Shadowrocket 提到设置面板的入口，Loon 提到插件参数和设置面板的入口，Stash 提到覆写参数、设置面板的入口和磁贴；都不再说 Surge 的面板", () => {
 	const desc = text => lines(text).find(line => line.startsWith("#!desc") || line.startsWith("desc:"));
-	assert.ok(desc(files.Shadowrocket).includes("模块参数") && desc(files.Shadowrocket).includes("iOS 设置 > 千问 > 反馈与申诉"));
+	assert.ok(desc(files.Shadowrocket).includes("设置面板") && desc(files.Shadowrocket).includes("iOS 设置 > 千问 > 反馈与申诉"));
 	assert.ok(desc(files.Loon).includes("插件参数") && desc(files.Loon).includes("iOS 设置 > 千问 > 反馈与申诉"));
 	assert.ok(desc(files.Stash).includes("覆写参数") && desc(files.Stash).includes("磁贴") && desc(files.Stash).includes("iOS 设置 > 千问 > 反馈与申诉"));
 	for (const app of ["Shadowrocket", "Loon", "Stash"]) assert.ok(!files[app].includes("Surge"), `${app} 的文件里不该出现 Surge`);

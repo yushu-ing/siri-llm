@@ -1,6 +1,26 @@
 # Changelog
 
-本项目遵循按时间倒序记录变更，方便人与 AI 快速回溯历史改动与踩坑记录。
+本仓库遵循按时间倒序记录变更，方便人与 AI 快速回溯历史改动与踩坑记录。
+
+## [1.6.2-yushu.2] - 2026-12-17
+
+### 更新内容
+- 修复 Shadowrocket 真机实测中设置面板 `POST /siri-llm/api/state` 报「打不开 / 加载失败」的问题：4 条脚本统一启用 `engine=webview`（Shadowrocket 2.2.78+ 支持），并对齐上游 v1.7.0 的 Shadowrocket 模块紧凑写法。
+- 同步产出 `Siri.LLM.module` 与 `Siri.LLM.shadowrocket.sgmodule` 两份内容一致的 Shadowrocket 模块文件，兼容旧订阅链接与上游命名。
+
+### 修改内容
+- `src/module.mjs`：`renderShadowrocket` 改为 `#!key=value` 紧凑元信息与无空格脚本参数，4 条脚本均加 `engine=webview`、`requires-body=true`、`script-path` 紧跟 `pattern`；移除 `#!arguments` / `#!arguments-desc` 与 `argument=`，配置统一在网页设置面板完成。
+- `build.mjs`：新增输出 `Siri.LLM.shadowrocket.sgmodule`（与 `Siri.LLM.module` 同源）。
+- `src/platform.mjs` / `src/web-client.mjs`：Shadowrocket 的 `PARAMS`、`FIX_HINT` 与面板「恢复为默认值」文案对齐无模块参数模式。
+- `test/platforms.test.mjs` / `test/platform-runtime.test.mjs` / `test/web-client.test.mjs` / `README.md` / `docs/USAGE.md`：更新单元测试断言与真机验证说明。
+
+### 原因与踩坑
+- 在 iPhone 17 Pro Max（iOS 27.3）+ Shadowrocket 真机实测发现：之前错误地移除了 `engine=webview`，导致 Shadowrocket 使用默认 JSC 引擎运行 `SiriLLM.web.js` 时 `GET` 页面能打开但 `POST /siri-llm/api/state` 返回失败（「打不开 / 加载失败。」）；加上 `engine=webview` 后设置面板完整可用。
+- 真机实测同时发现 Shadowrocket 的「编辑参数」界面会自动隐藏默认值为空串 `""` 的参数（包括全部 `*Key` 密钥字段），因此取消 Shadowrocket 的 `#!arguments`，全部通过「iOS 设置 → 千问 → 反馈与申诉」网页设置面板填写。后续维护切勿删除 Shadowrocket 脚本里的 `engine=webview`。
+
+### 验证方式
+- `TZ=Asia/Shanghai SCRIPT_BASE=https://raw.githubusercontent.com/yushu-ing/siri-llm/main/dist npm run build` 成功构建 5 份 `dist/SiriLLM.*.js` 与 6 份客户端配置。
+- `npm test` 全部通过（0 fail）。
 
 ## [1.6.2-yushu.1] - 2026-12-16
 

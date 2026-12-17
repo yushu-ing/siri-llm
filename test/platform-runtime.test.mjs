@@ -302,7 +302,7 @@ test("Shadowrocket：$argument 走通一次 Siri 请求、支持策略头 X-Surg
 	assert.equal(rocket.notifications[0].subtitle, "请求格式看不懂，已交给千问");
 });
 
-test("Shadowrocket：配置没填好时提示去模块参数或设置面板补；未替换的 {{{占位符}}} 退回默认值与设置面板", async t => {
+test("Shadowrocket：配置没填好时提示去设置面板补；未替换的 {{{占位符}}} 退回默认值与设置面板", async t => {
 	const up = await startUpstream((_, res) => reply(res, openaiReply("来自面板设置的回答")));
 	t.after(() => up.close());
 	const rocket = createShadowrocket();
@@ -310,7 +310,7 @@ test("Shadowrocket：配置没填好时提示去模块参数或设置面板补�
 	const missing = await run(rocket, "SiriLLM.request.js", { body: ask, argument: template });
 	assert.equal(
 		joinDeltas(parseFrames(missing.response.body)).json.content,
-		"还没配置好\n原因：Grok 的密钥（GrokKey）没填。\n处理：请在 Shadowrocket 的模块参数里补上，或在设置面板里补上（iOS 设置 > 千问 > 反馈与申诉）。",
+		"还没配置好\n原因：Grok 的密钥（GrokKey）没填。\n处理：请在设置面板里补上（iOS 设置 > 千问 > 反馈与申诉）。",
 	);
 
 	saveSettings(rocket, relaySettings(up));

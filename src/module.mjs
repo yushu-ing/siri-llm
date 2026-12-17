@@ -29,7 +29,7 @@ const scriptUrl = scriptBase => name => {
 /** 图标地址：脚本前缀末尾的 /dist 换成 /docs/icon.png；前缀不是这个形状（或没给）就没有图标 */
 const iconUrl = scriptBase => (/\/dist\/*$/.test(scriptBase) ? scriptBase.replace(/\/dist\/*$/, "/docs/icon.png") : "");
 
-/** Surge 和 Shadowrocket 共用的模块参数写法：#!arguments、#!arguments-desc 和脚本里的 argument */
+/** Surge 模块参数写法：#!arguments、#!arguments-desc 和脚本里的 argument */
 function moduleArguments() {
 	return {
 		argument: ARGUMENTS.map(({ name }) => `${name}="{{{${name}}}}"`).join("&"),
@@ -38,10 +38,10 @@ function moduleArguments() {
 	};
 }
 
-/** Surge 和 Shadowrocket 的四条 http-request 脚本；engine=webview 只有 Surge 需要 */
-const moduleScripts = (at, argument, { engine = false } = {}) =>
+/** Surge 的四条 http-request 脚本 */
+const moduleScripts = (at, argument) =>
 	HOOKS.map(({ name, pattern, body, binary, timeout, logOnly }) => {
-		const options = ["type=http-request", `pattern=${pattern}`, ...(body ? ["requires-body=1", `max-size=${body}`] : []), ...(binary ? ["binary-body-mode=1"] : []), `timeout=${timeout}`, ...(engine ? ["engine=webview"] : []), `script-path=${at(name)}`];
+		const options = ["type=http-request", `pattern=${pattern}`, ...(body ? ["requires-body=1", `max-size=${body}`] : []), ...(binary ? ["binary-body-mode=1"] : []), `timeout=${timeout}`, "engine=webview", `script-path=${at(name)}`];
 		return `SiriLLM.${name} = ${options.join(", ")}, argument=${logOnly ? 'LogLevel="{{{LogLevel}}}"' : argument}`;
 	});
 
@@ -55,7 +55,7 @@ export function renderModule({ version, date, scriptBase = "" }) {
 	const at = scriptUrl(scriptBase);
 	const icon = iconUrl(scriptBase);
 	const { argument, defaults, descriptions } = moduleArguments();
-	const scripts = moduleScripts(at, argument, { engine: true });
+	const scripts = moduleScripts(at, argument);
 	return [
 		`#!name = ${NAME}`,
 		`#!desc = ${WHAT}\\n${MODELS}\\n密钥和模型名可以在模块参数里填，也可以在设置面板里改：iOS 设置 > 千问 > 反馈与申诉。\\n状态看 Surge 的面板。`,
@@ -81,31 +81,34 @@ export function renderModule({ version, date, scriptBase = "" }) {
 }
 
 /**
- * 生成 Shadowrocket 模块（.module）的文本。
- * 写法与 Surge 模块相近，去掉 Shadowrocket 不支持的 [Panel]（type=generic）和 Surge 专用的 engine=webview，
- * 加上 #!openUrl（直接跳到设置面板）和 #!homepage。
+ * 生成 Shadowrocket 模块（.module / .shadowrocket.sgmodule）的文本。
+ * 实机验证：Shadowrocket 2.2.78+ 必须带 engine=webview，否则设置面板的 POST 接口会失败；
+ * 同时省略 #!arguments 与 argument=（Shadowrocket 的「编辑参数」会隐藏空串默认项），全部通过网页设置面板或 #!openUrl 配置。
+ * 写法与上游 v1.7.0 保持一致：参数紧凑无空格、script-path 紧跟 pattern、requires-body=true。
  * @param {{version:string,date:string,scriptBase?:string}} options 同 renderModule
  * @returns {string} 模块文件内容
  */
 export function renderShadowrocket({ version, date, scriptBase = "" }) {
 	const at = scriptUrl(scriptBase);
 	const icon = iconUrl(scriptBase);
-	const { argument, defaults, descriptions } = moduleArguments();
+	const scripts = HOOKS.map(({ name, pattern, body, binary, timeout }) => {
+		const options = ["type=http-request", `pattern=${pattern}`, `script-path=${at(name)}`, ...(body ? ["requires-body=true", `max-size=${body}`] : []), ...(binary ? ["binary-body-mode=1"] : []), `timeout=${timeout}`, "engine=webview"];
+		return `SiriLLM.${name} = ${options.join(",")}`;
+	});
 	return [
-		`#!name = ${NAME}`,
-		`#!desc = ${WHAT}\\n${MODELS}\\n密钥和模型名可以在模块参数里填，也可以在设置面板里改：iOS 设置 > 千问 > 反馈与申诉。`,
-		`#!openUrl = ${ENTRY_URL}`,
-		`#!author = ${AUTHOR}`,
-		`#!homepage = ${HOMEPAGE}`,
-		"#!category = AI",
-		`#!date = ${date}`,
-		...(icon ? [`#!icon = ${icon}`] : []),
-		`#!version = ${version}`,
-		`#!arguments = ${defaults}`,
-		`#!arguments-desc = ${descriptions}\\n`,
+		`#!name=${NAME}`,
+		`#!desc=${WHAT}${MODELS}密钥和模型名在设置面板里填写：iOS 设置 > 千问 > 反馈与申诉。`,
+		`#!openUrl=${ENTRY_URL}`,
+		`#!author=${AUTHOR}`,
+		`#!homepage=${HOMEPAGE}`,
+		"#!system=ios",
+		"#!category=AI",
+		`#!version=${version}`,
+		`#!date=${date}`,
+		...(icon ? [`#!icon=${icon}`] : []),
 		"",
 		"[Script]",
-		...moduleScripts(at, argument),
+		...scripts,
 		"",
 		"[MITM]",
 		`hostname = %APPEND% ${HOSTS.join(", ")}`,

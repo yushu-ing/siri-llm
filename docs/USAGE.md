@@ -37,15 +37,15 @@ Surge、Shadowrocket、Loon、Quantumult X、Stash 通用：把 Siri 的通用�
 | 工具 | 参数 | 状态 |
 | --- | --- | --- |
 | Surge | 模块参数 | Surge 面板 |
-| Shadowrocket | 模块参数（支持编辑参数的版本），也可在设置面板里改 | 设置面板的概览页 |
+| Shadowrocket | 没有，只用设置面板（需 Shadowrocket 2.2.78+ 支持 `engine=webview`） | 设置面板的概览页 |
 | Loon | 插件参数，用法同下 | 设置面板的概览页 |
 | Quantumult X | 没有，只用设置面板 | 设置面板的概览页 |
 | Stash | 覆写参数（Stash 5.0 起），在覆写详情的「参数」里改，点「保存并应用」生效 | 首页的磁贴，点一下打开设置面板 |
 
 - 脚本要用网址：这四个工具不能像 Surge 那样把脚本放进本地配置目录。
-- Shadowrocket：开启 HTTPS 解密（MITM）并安装信任证书后，在「配置 → 模块 → +」导入 `Siri.LLM.module` 并启用。较新版本可在模块的「编辑参数」里改参数，也可以直接通过「iOS 设置 → 千问 → 反馈与申诉」（或模块里的 `#!openUrl`）打开设置面板；较旧版本不支持模块参数替换时，设置面板里保存的设置同样生效。
+- Shadowrocket：需要 2.2.78 及以上版本（四条脚本均启用 `engine=webview`）。开启 HTTPS 解密（MITM）并安装信任证书后，在「配置 → 模块 → +」导入 `Siri.LLM.module`（或 `Siri.LLM.shadowrocket.sgmodule`）并启用；再通过「iOS 设置 → 千问 → 反馈与申诉」打开设置面板填写密钥和模型。
 - Stash 的覆写参数：四个接管开关是开关，服务商、中转格式、日志等级是单选列表，其余是输入框。覆写参数是 Stash 5.0 起的功能。
-- 设置面板里的「恢复为模块参数」，Shadowrocket 同样叫「恢复为模块参数」，Loon 叫「恢复为插件参数」，Stash 叫「恢复为覆写参数」，Quantumult X 叫「恢复为默认值」。
+- 设置面板里的「恢复为模块参数」，Loon 叫「恢复为插件参数」，Stash 叫「恢复为覆写参数」，Shadowrocket 和 Quantumult X 叫「恢复为默认值」。
 - Quantumult X 的脚本没法把请求原样放行：接管开关关了、请求看不懂时，脚本自己把原请求重发给千问，再把千问的回答交回去。
 
 ## 模块参数
